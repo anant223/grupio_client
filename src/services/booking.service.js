@@ -1,13 +1,32 @@
 import ApiService from "./api.service.js";
 
 export default class BookingService extends ApiService {
-  getMyBookingForEvent = async (eventId) => {
-    const res = await this.axiosInstance.get(`/events/${eventId}/my-booking`);
+  getMyBookingsForEvent = async (eventId) => {
+    const res = await this.axiosInstance.get(`/bookings/events/${eventId}/my-booking`);
     return res.data;
   };
 
-  getMyBooking = async () => {
-    const res = await this.axiosInstance.get(`/bookings/me`);
+  getMyBookings = async () => {
+    const res = await this.axiosInstance.get(`/bookings/my`);
+    return res.data;
+  };
+
+  getBookingById = async (bookingId) => {
+    const res = await this.axiosInstance.get(`/bookings/${bookingId}`);
+    return res.data;
+  };
+
+  getEventAttendees = async (eventId) => {
+    const res = await this.axiosInstance.get(
+      `/bookings/event/${eventId}/attendees`
+    );
+    return res.data;
+  };
+
+  checkInBooking = async (bookingId) => {
+    const res = await this.axiosInstance.post(
+      `/bookings/${bookingId}/check-in`
+    );
     return res.data;
   };
 }
