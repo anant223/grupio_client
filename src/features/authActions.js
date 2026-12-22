@@ -108,7 +108,7 @@ export const fetchHistory = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await userService.readHistory();
-      console.log(response)
+      // console.log(response)
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data || "Failed to fetch history");
@@ -121,6 +121,7 @@ export const onboardingComplete = createAsyncThunk(
   async (data, { rejectWithValue }) => {
     try {
       const response = await userService.onBoarding(data);
+      console.log("hello from on boarding")
       return response.data;
     } catch (error) {
       return rejectWithValue(

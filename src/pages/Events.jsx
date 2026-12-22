@@ -7,16 +7,20 @@ import { useEffect } from "react";
 
 const Events = () => {
   const { user } = useAuth();
-  const { liveEvents, loading, liveEventsPreview, pageInfo } = useEvents();
-  
+  const { liveEvents, loading, liveEventsPreview } = useEvents();
+  const {location} = user;
+  const pageInfo = 1
   useEffect(() => {
-    const coords = user?.location?.coordinates;
+    const coords = user?.location?.coordinates?.coordinates;
+    // console.log(coords)
   
-    const lat = coords?.[1];
-    const lng = coords?.[0];
-
+    const lat = coords?.[0];
+    const lng = coords?.[1];
+    // console.log(lat);
+    // console.log(lng);
     if (lat && lng) {
-      liveEventsPreview({lat, lng});
+      const x = liveEventsPreview({lat, lng});
+      // console.log(x)  
     }
   }, [user]);
 
@@ -26,7 +30,7 @@ const Events = () => {
         events={liveEvents}
         eventPreview={liveEventsPreview}
         loading={loading}
-        location={user?.location}
+        location={location}
         user={user}
         pageInfo={pageInfo}
       />

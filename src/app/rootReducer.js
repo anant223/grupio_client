@@ -8,7 +8,7 @@ import notificationReducer from "@/app/slices/notificationSlice";
 import categoryReducer from "@/app/slices/categorySlice";
 import paymentReducer from "@/app/slices/paymentSlice";
 import waitlistReducer from "@/app/slices/waitlistSlice";
-
+import bookingReducer from "@/app/slices/bookingSlice";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -19,6 +19,7 @@ const rootReducer = combineReducers({
   category: categoryReducer,
   payment: paymentReducer,
   waitlist: waitlistReducer,
+  booking: bookingReducer
 });
 
 

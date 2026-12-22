@@ -2,10 +2,10 @@ import React, {lazy} from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom"
 import PublicRoute  from "./PublicRoute";
 import MainRoute from "./MainRoute";
+import BookingDetail from "@/booking/BookingPage";
 
 const MainLayout = lazy(() => import("@/Layouts/MainLayout"));
 const AuthLayout = lazy(() => import("@/Layouts/AuthLayout"));
-
 const Home = lazy(() => import( "@/pages/Home"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const Profile = lazy(() => import("../pages/Profile"));
@@ -21,6 +21,9 @@ const Settings = lazy(() => import("../pages/Settings"));
 const ForgetPassword = lazy(() => import("../pages/ForgetPassword"))
 const ResetPassword = lazy(() => import("../pages/ResetPassword"))
 const Welcome = lazy(() => import("../pages/Welcome"))
+const Booking = lazy(() => import("@/pages/BookingDetail"));
+const MyBookings = lazy(() => import("@/pages/MyBookings"));
+
 const AppRouting = createBrowserRouter([
   {
     path: "/",
@@ -92,6 +95,14 @@ const AppRouting = createBrowserRouter([
         path: "event/:id",
         element: <EventDetail />,
       },
+      {
+        path: "tickets",
+        element: <MyBookings />,
+      },
+      {
+        path: "tickets/:bookingId",
+        element: <Booking/>
+      }
       // {
       //   path: "checkout",
       //   element: <Checkout />,
@@ -99,7 +110,8 @@ const AppRouting = createBrowserRouter([
       // {
       //   path: "payment-success",
       //   element: <PaymentSuccess />,
-      // },
+      // }
+      ,
       {
         path: "settings",
         element: <Settings />,

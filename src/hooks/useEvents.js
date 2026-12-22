@@ -49,6 +49,7 @@ const useEvents = () => {
     const liveEventsPreview = useCallback(({ lat, lng, page, size, radius }) => {
         if(liveEvents.length === 0 && !loading){
             // console.log(liveEvents)
+            // console.log(lat, lng)
             dispatch(fetchAllEvents({ lat, lng }))
         }
     }, [dispatch, liveEvents.length, loading]);
@@ -66,8 +67,8 @@ const useEvents = () => {
        return dispatch(fetchEventById(id)).unwrap();
      }, [dispatch]);
     const update = useCallback(({data, id}) => {
-        console.log("id", id)
-        console.log("data", data)
+        // console.log("id", id)
+        // console.log("data", data)
         return dispatch(updateEvent({eventId: id, data: buildEventFormData(data)})).unwrap()
     },[dispatch])
     const delEvent = useCallback((id) => {

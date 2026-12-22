@@ -523,7 +523,7 @@ const EventFormPage = () => {
       let res;
       if(event?._id){
         res = await update({data, id: event._id})
-        console.log(res)
+        // console.log(res)
       }else {
         data["status"] = "draft";
         res = await create(data);
@@ -745,7 +745,6 @@ const EventFormPage = () => {
                       "Venue location is required",
                   }}
                   render={({ field }) => {
-                    console.log(field);
                     return (
                       <LocationInput
                         value={field.value}
@@ -901,8 +900,8 @@ const EventFormPage = () => {
                         <ToggleChip
                           label="Paid"
                           active={field.value === "paid"}
-                          onClick={() =>
-                            toast.info("Paid events are coming soon!")
+                          onClick={() =>{
+                            field.onChange("paid")}
                           }
                         />
                       </div>

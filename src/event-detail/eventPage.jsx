@@ -17,6 +17,7 @@ import CenteredSpinner from "@/components/common/LoadingSpinner";
 import ResponsiveModal from "@/components/my-ui/Sheet";
 import { toast } from "sonner";
 import useEnroll from "@/hooks/useEnroll";
+import BuyTicketButton from "@/payment/components/BuyTicketButton";
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function formatDate(dt) {
@@ -121,7 +122,6 @@ function CTACard({
   const isCompleted = event.status === "completed";
   const isPaid = event.ticketType === "paid";
   const isFull = event.availableTickets === 0;
-  
 
 
   return (
@@ -205,42 +205,40 @@ function CTACard({
         )}
 
         {/* attendee actions */}
-        {!isOrganizer && (
+        {!isOrganizer && isActive && (
           <>
-            {isActive && (
-              <>
-                <button
-                  type="button"
-                  onClick={onRegister}
-                  disabled={registering || isFull || isRegistered}
-                  className="w-full h-11 rounded-xl bg-[#1a1814] text-white text-[13.5px] font-bold hover:bg-[#272420] active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {registering ? (
-                    <>
-                      <Spinner /> Processing…
-                    </>
-                  ) : isFull ? (
-                    "Event full"
-                  ) : isRegistered ? (
-                    "Already registered"
-                  ) : isPaid ? (
-                    `Buy ticket · ${event.currency} ${event.price}`
-                  ) : event.requireApproval ? (
-                    "Request to join"
-                  ) : (
-                    "Join event"
-                  )}
-                </button>
-
-                {/* ✅ Optional: Show ticket availability */}
-                {isPaid && event.availableTickets !== undefined && (
-                  <p className="text-[12px] text-[#9a9590] text-center">
-                    {event.availableTickets} tickets left
-                  </p>
+            {isPaid && !isFull && !isRegistered ? (
+              <BuyTicketButton event={event} />
+            ) : (
+              <button
+                type="button"
+                onClick={onRegister}
+                disabled={registering || isFull || isRegistered}
+                className="w-full h-11 rounded-xl bg-[#1a1814] text-white text-[13.5px] font-bold hover:bg-[#272420] active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {registering ? (
+                  <>
+                    <Spinner /> Processing…
+                  </>
+                ) : isFull ? (
+                  "Event full"
+                ) : isRegistered ? (
+                  "Already registered"
+                ) : isPaid ? (
+                  `Buy ticket · ${event.currency} ${event.price}`
+                ) : event.requireApproval ? (
+                  "Request to join"
+                ) : (
+                  "Join event"
                 )}
-              </>
+              </button>
             )}
           </>
+        )}
+        {isPaid && event.availableTickets !== undefined && (
+          <p className="text-[12px] text-[#9a9590] text-center">
+            {event.availableTickets} tickets left
+          </p>
         )}
       </div>
     </div>
@@ -390,7 +388,6 @@ export default function EventReadPage({eventId}) {
   return (
     <div className="min-h-full bg-[#f0ede6]">
       <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10">
-        {/* back + share */}
         <div className="flex items-center justify-between mb-6">
           <button
             type="button"

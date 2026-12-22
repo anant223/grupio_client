@@ -14,7 +14,8 @@ import {
   selectUserHistory,
   selectNotificationLoading,
   selectPreferencesLoading,
-  selectHistoryLoading
+  selectHistoryLoading,
+  selectPastOrganized
 } from "@/app/selector/authSelector";
 import {localNotificationPreferances} from "@/app/slices/authSlice"
 import {
@@ -53,7 +54,7 @@ export const useAuth = () => {
   const onboardingError = useSelector(selectOnboardingError);
   const preferencesError = useSelector(selectPreferencesError);
   const notificationsError = useSelector(selectNotificationsError);
-
+ 
   useEffect(() => {
     if (!initialized) {
       dispatch(fetchCurrentUser());

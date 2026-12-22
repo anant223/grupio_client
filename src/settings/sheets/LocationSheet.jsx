@@ -1,85 +1,57 @@
 import LocationInput from "@/components/common/LocationInput";
 import ResponsiveModal from "@/components/my-ui/Sheet";
 import useAuth from "@/hooks/useAuth";
-import useLocationSearch from "@/hooks/useLocation";
-import { MapPin, Search, X } from "lucide-react";
-import { useState } from "react";
+import { MapPin} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+
 
 const LocationSheet = ({ open, onClose }) => {
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(false);
   const { user, changeLocation, updateLocationError } = useAuth();
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState(null);
 
-  
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm({ defaultValues: { location: null } });
+
+  // useEffect(() => {
+  //   if (open) {
+  //     reset({ location: user?.location ?? null });
+  //     setSaved(false); 
+  //     setError(null);
+  //   }
+  // }, [open, user?.location, reset]);
+
   const handleClose = () => {
-    setQuery("");
-    setSelected(null);
-    setLoading(false);
-    setSaved(false);
     setError(null);
+    setSaved(false);
     onClose();
   };
 
-  const handleSelect = (place) => {
-    setSelected(place);
-    setQuery(place.formattedAddress);
-    setError(null);
-  };
-
-  // submit selected location to backend
-  const handleSave = async () => {
-    if (!selected) return;
-    setLoading(true);
+  const onSubmit = async (data) => {
     setError(null);
     try {
-      await changeLocation({location: {
-        city: selected.city,
-        country: selected.country,
-        formattedAddress: selected.formattedAddress,
-        placeId: selected.placeId,
-        coordinates: selected.coordinates,
-        type: "Point",
-    }});
+      console.log("data", data)
+      await changeLocation(data);
       setSaved(true);
-      setTimeout(() => handleClose(), 1200);
-    } catch (err){
-      console.log(err.response.data)
+      setTimeout(handleClose, 1200);
+    } catch (err) {
+      console.log(err?.response?.data);
       setError(
-        updateLocationError || "Something went wrong. Please try again."
+        err?.response?.data?.message ||
+          updateLocationError ||
+          "Something went wrong. Please try again."
       );
-      setLoading(false);
     }
-  };
-
-  const inputStyle = {
-    width: "100%",
-    background: "#f8f7f5",
-    border: "0.5px solid rgba(0,0,0,.12)",
-    borderRadius: 10,
-    padding: "10px 12px",
-    fontSize: 13,
-    color: "#1a1814",
-    fontFamily: "inherit",
-    outline: "none",
-    lineHeight: 1.55,
-  };
-
-  const onFocus = (e) => {
-    e.target.style.borderColor = "rgba(26,24,20,.4)";
-    e.target.style.background = "#fff";
-  };
-  const onBlur = (e) => {
-    e.target.style.borderColor = "rgba(0,0,0,.12)";
-    e.target.style.background = "#f8f7f5";
   };
 
   return (
     <ResponsiveModal open={open} onClose={handleClose}>
       <div className="px-5 pt-5 pb-2">
-        {/* ── Icon ───────────────────────────────────────────────── */}
         <div className="w-[52px] h-[52px] rounded-full bg-[#FAECE7] flex items-center justify-center mx-auto mt-2 mb-3.5">
           <MapPin className="w-6 h-6 text-[#993C1D]" />
         </div>
@@ -88,22 +60,39 @@ const LocationSheet = ({ open, onClose }) => {
           Update location
         </p>
 
-        <LocationInput/>
+        <form handleSubmit={onSubmit}>
+          {open && (
+            <Controller
+              name="location"
+              control={control}
+              rules={{ required: "Select a location from the suggestions" }}
+              render={({ field, fieldState }) => (
+                <LocationInput
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          )}
 
-        <button
-          type="button"
-          onClick={handleSave}
-          // disabled={!selected || loading || saved}
-          className={`w-full p-3.5 rounded-[10px] text-[13px] font-medium text-white border-none mt-3 mb-2.5 transition-colors duration-300 ${
-            saved
-              ? "bg-[#1D9E75] cursor-default"
-              : selected || loading
-                ? "bg-[#1a1814]/40 cursor-not-allowed"
-                : "bg-[#1a1814] cursor-pointer"
-          }`}
-        >
-          {saved ? "Saved!" : loading ? "Saving…" : "Save location"}
-        </button>
+          {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+
+          <button
+            type="button"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting || saved}
+            className={`w-full p-3.5 rounded-[10px] text-[13px] font-medium text-white border-none mt-3 mb-2.5 transition-colors duration-300 ${
+              saved
+                ? "bg-[#1D9E75] cursor-default"
+                : isSubmitting
+                  ? "bg-[#1a1814]/40 cursor-not-allowed"
+                  : "bg-[#1a1814] cursor-pointer"
+            }`}
+          >
+            {saved ? "Saved!" : isSubmitting ? "Saving…" : "Save location"}
+          </button>
+        </form>
 
         <button
           type="button"
@@ -119,3 +108,4 @@ const LocationSheet = ({ open, onClose }) => {
 };
 
 export default LocationSheet;
+

@@ -190,7 +190,6 @@ const OnboardingPage = () => {
   };
 
   const onSubmit = async (data) => {
-    console.log("onboarding data:", data);
 
     if (totalCount < 2) return setLocalError("At least 2 preferences are required.");
     if (totalCount > 5) return setLocalError("Maximum 5 preferences allowed.");

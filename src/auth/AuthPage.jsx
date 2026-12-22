@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import SignupForm from "./components/Signup";
 import LoginForm from "./components/Login";
 import useSocialAuth from "@/hooks/useSocialAuth";
+import socketConfig from "@/socket/config";
+import { toast } from "sonner";
 
 
 const AuthPage = () => {
@@ -21,7 +23,6 @@ const AuthPage = () => {
          
         },
       });
-      console.log("passkey credential:", credential);
     } catch (err) {
       console.error("Passkey error:", err);
     }
@@ -33,7 +34,6 @@ const AuthPage = () => {
     } catch (error) {
       console.error(error.message);
       toast.error("Failed to start session");
-
     }
   };
 
@@ -44,7 +44,7 @@ const AuthPage = () => {
         email: data.email.trim().toLowerCase(),
         password: data.password,
       };
-      await createAccount(payload)
+      await createAccount(payload);
       navigate(`/auth?type=login`);
     } catch (err) {
       console.error(err?.message)

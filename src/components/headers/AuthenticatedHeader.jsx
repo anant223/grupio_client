@@ -1,12 +1,27 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogOut, Settings, User, Bookmark, Bell, ChevronDown, Plus, Menu, X } from "lucide-react";
+import {
+  LogOut,
+  Settings,
+  User,
+  Bookmark,
+  Bell,
+  ChevronDown,
+  Plus,
+  Menu,
+  X,
+  Ticket,
+  LayoutDashboard,
+  ChevronRight,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import useNotifications from "@/hooks/useNotifications";
 import { transformNotification } from "@/utils/constant";
 import { useMemo } from "react";
-import Logo from "@/components/Logo"
+import Logo from "@/components/Logo";
+
+
 import { BodyContainer, WrapperContainer } from "../containers/Container";
 
 // ─── Bell ────────────────────────────────────────────────────────────────────
@@ -190,127 +205,347 @@ const UserMenu = ({ user }) => {
         { label: "Settings", color: "#5F5E5A", bg: "rgba(95,94,90,0.1)", icon: <Settings size={13} color="#5F5E5A" />, path: "/main/settings" },
     ];
 
+    const menuLinks = [
+      {
+        label: "My Bookings",
+        path: "/main/tickets",
+        icon: <Ticket size={14} color="#3d3a34" />,
+      },
+    //   {
+    //     label: "Dashboard",
+    //     path: "/main/dashboard",
+    //     icon: <LayoutDashboard size={14} color="#3d3a34" />,
+    //   },
+    ];
+
     return (
-        <div ref={ref} style={{ position: "relative" }}>
-            {/* trigger */}
-            <button
-                onClick={() => setOpen(!open)}
+      <div ref={ref} style={{ position: "relative" }}>
+        {/* trigger */}
+        <button
+          onClick={() => setOpen(!open)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            background: open
+              ? "rgba(255,255,255,0.95)"
+              : "rgba(255,255,255,0.7)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            border: "1px solid rgba(0,0,0,0.06)",
+            borderRadius: 100,
+            padding: "4px 12px 4px 4px",
+            cursor: "pointer",
+            boxShadow: open
+              ? "0 2px 10px rgba(83,74,183,0.12)"
+              : "0 1px 2px rgba(0,0,0,0.04)",
+            transition: "background 0.2s, box-shadow 0.2s",
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.background = "rgba(255,255,255,0.95)")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.background = open
+              ? "rgba(255,255,255,0.95)"
+              : "rgba(255,255,255,0.7)")
+          }
+        >
+          {/* avatar with online dot */}
+          <div style={{ position: "relative", flexShrink: 0 }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: "50%",
+                background: "linear-gradient(135deg, #378ADD 0%, #534AB7 100%)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: 0.3,
+                color: "white",
+                overflow: "hidden",
+                boxShadow: "0 0 0 2px #fff, 0 2px 6px rgba(83,74,183,0.25)",
+              }}
+            >
+              {user?.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt=""
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              ) : (
+                initials
+              )}
+            </div>
+            <span
+              style={{
+                position: "absolute",
+                right: -1,
+                bottom: -1,
+                width: 9,
+                height: 9,
+                borderRadius: "50%",
+                background: "#3FB950",
+                border: "2px solid #fff",
+              }}
+            />
+          </div>
+
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#2b2923",
+              maxWidth: 80,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {user?.name?.split(" ")[0] || "User"}
+          </span>
+
+          <motion.div
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            style={{ display: "flex" }}
+          >
+            <ChevronDown size={13} color="#8a867d" />
+          </motion.div>
+        </button>
+
+        {/* dropdown */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              role="menu"
+              initial={{ opacity: 0, y: -6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.96 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                position: "absolute",
+                top: 46,
+                right: 0,
+                width: 248,
+                transformOrigin: "top right",
+                background: "rgba(250,248,244,0.92)",
+                backdropFilter: "blur(20px) saturate(160%)",
+                WebkitBackdropFilter: "blur(20px) saturate(160%)",
+                border: "1px solid rgba(0,0,0,0.06)",
+                borderRadius: 18,
+                boxShadow:
+                  "0 1px 0 rgba(255,255,255,0.8) inset, 0 12px 40px rgba(30,25,60,0.14), 0 2px 6px rgba(0,0,0,0.05)",
+                overflow: "hidden",
+                zIndex: 100,
+              }}
+            >
+              {/* user info */}
+              <div
                 style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    background: open ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.65)",
-                    border: "0.5px solid rgba(0,0,0,0.07)",
-                    borderRadius: 100,
-                    padding: "4px 10px 4px 4px",
+                  padding: "14px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  background:
+                    "linear-gradient(180deg, rgba(55,138,221,0.07) 0%, rgba(83,74,183,0.03) 100%)",
+                  borderBottom: "1px solid rgba(0,0,0,0.05)",
+                }}
+              >
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    flexShrink: 0,
+                    background: "linear-gradient(135deg, #378ADD, #534AB7)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "white",
+                    overflow: "hidden",
+                    boxShadow: "0 4px 12px rgba(83,74,183,0.28)",
+                  }}
+                >
+                  {user?.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt=""
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    initials
+                  )}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <p
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color: "#1a1814",
+                      margin: 0,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    {user?.name}
+                  </p>
+                  <p
+                    style={{
+                      fontSize: 11.5,
+                      color: "#8a867d",
+                      margin: "2px 0 0",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {user?.email}
+                  </p>
+                </div>
+              </div>
+
+              {/* quick actions */}
+              <div
+                style={{
+                  padding: 10,
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: 8,
+                  borderBottom: "1px solid rgba(0,0,0,0.05)",
+                }}
+              >
+                {quickActions.map((a, i) => (
+                  <motion.button
+                    key={a.label}
+                    onClick={() => handleNavigate(a.path)}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 + i * 0.045, duration: 0.2 }}
+                    whileHover={{
+                      y: -2,
+                      boxShadow: "0 6px 14px rgba(0,0,0,0.08)",
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    style={{
+                      background: a.bg,
+                      borderRadius: 12,
+                      padding: "10px 4px 8px",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 5,
+                      border: "1px solid rgba(255,255,255,0.6)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {a.icon}
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 600,
+                        color: a.color,
+                        letterSpacing: 0.1,
+                      }}
+                    >
+                      {a.label}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* links */}
+              <div
+                style={{
+                  padding: 6,
+                  borderBottom: "1px solid rgba(0,0,0,0.05)",
+                }}
+              >
+                {menuLinks.map((l) => (
+                  <button
+                    key={l.label}
+                    role="menuitem"
+                    onClick={() => handleNavigate(l.path)}
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      padding: "9px 10px",
+                      borderRadius: 10,
+                      background: "transparent",
+                      border: "none",
+                      color: "#3d3a34",
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      cursor: "pointer",
+                      transition: "background 0.15s, padding-left 0.15s",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(83,74,183,0.07)";
+                      e.currentTarget.style.paddingLeft = "13px";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "transparent";
+                      e.currentTarget.style.paddingLeft = "10px";
+                    }}
+                  >
+                    {l.icon}
+                    <span style={{ flex: 1, textAlign: "left" }}>
+                      {l.label}
+                    </span>
+                    <ChevronRight size={13} color="#b0aca3" />
+                  </button>
+                ))}
+              </div>
+
+              {/* sign out */}
+              <div style={{ padding: 6 }}>
+                <button
+                  role="menuitem"
+                  onClick={handleLogout}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    padding: "9px 10px",
+                    borderRadius: 10,
+                    background: "transparent",
+                    border: "none",
+                    color: "#C0392B",
+                    fontSize: 12.5,
+                    fontWeight: 600,
                     cursor: "pointer",
                     transition: "background 0.15s",
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.9)"}
-                onMouseLeave={e => e.currentTarget.style.background = open ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.65)"}
-            >
-                {/* avatar */}
-                <div style={{
-                    width: 28, height: 28, borderRadius: "50%",
-                    background: "linear-gradient(135deg, #378ADD 0%, #534AB7 100%)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 11, fontWeight: 600, color: "white", overflow: "hidden", flexShrink: 0,
-                }}>
-                    {user?.avatar
-                        ? <img src={user.avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                        : initials
-                    }
-                </div>
-                <span style={{ fontSize: 13, fontWeight: 500, color: "#3d3a34", maxWidth: 80, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {user?.name?.split(" ")[0] || "User"}
-                </span>
-                <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                    <ChevronDown size={12} color="#888" />
-                </motion.div>
-            </button>
-
-            {/* dropdown */}
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                        style={{
-                            position: "absolute", top: 44, right: 0,
-                            width: 220,
-                            background: "rgba(242,238,231,0.97)",
-                            border: "0.5px solid rgba(0,0,0,0.08)",
-                            borderRadius: 16,
-                            boxShadow: "0 8px 32px rgba(0,0,0,0.10)",
-                            overflow: "hidden",
-                            zIndex: 100,
-                        }}
-                    >
-                        {/* user info */}
-                        <div  style={{ padding: "12px 14px", borderBottom: "0.5px solid rgba(0,0,0,0.06)", display: "flex", alignItems: "center", gap: 10 }}>
-                            <div style={{
-                                width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-                                background: "linear-gradient(135deg, #378ADD, #534AB7)",
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                fontSize: 13, fontWeight: 600, color: "white", overflow: "hidden",
-                            }}>
-                                {user?.avatar
-                                    ? <img src={user.avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                    : initials
-                                }
-                            </div>
-                            <div style={{ minWidth: 0 }}>
-                                <p style={{ fontSize: 13, fontWeight: 600, color: "#1a1814", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textTransform: "capitalize" }}>{user?.name}</p>
-                                <p style={{ fontSize: 11, color: "#999", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.email}</p>
-                            </div>
-                        </div>
-
-                        {/* quick actions */}
-                        <div style={{ padding: 10, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, borderBottom: "0.5px solid rgba(0,0,0,0.06)" }}>
-                            {quickActions.map((a, i) => (
-                                <motion.button
-                                    key={a.label}
-                                    onClick={() => handleNavigate(a.path)}
-                                    initial={{ opacity: 0, y: 4 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: i * 0.04 }}
-                                    whileHover={{ scale: 1.04 }}
-                                    whileTap={{ scale: 0.96 }}
-                                    style={{
-                                        background: a.bg, borderRadius: 10,
-                                        padding: "8px 4px",
-                                        display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-                                        border: "none", cursor: "pointer",
-                                    }}
-                                >
-                                    {a.icon}
-                                    <span style={{ fontSize: 10, fontWeight: 500, color: a.color }}>{a.label}</span>
-                                </motion.button>
-                            ))}
-                        </div>
-
-                        {/* sign out */}
-                        <div style={{ padding: 6 }}>
-                            <button
-                                onClick={handleLogout}
-                                style={{
-                                    width: "100%", display: "flex", alignItems: "center", gap: 8,
-                                    padding: "8px 10px", borderRadius: 10,
-                                    background: "transparent", border: "none",
-                                    color: "#A32D2D", fontSize: 12, fontWeight: 500, cursor: "pointer",
-                                    transition: "background 0.12s",
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.background = "rgba(163,45,45,0.07)"}
-                                onMouseLeave={e => e.currentTarget.style.background = "transparent"}
-                            >
-                                <LogOut size={13} color="#A32D2D" />
-                                Sign out
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "rgba(192,57,43,0.09)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
+                >
+                  <LogOut size={14} color="#C0392B" />
+                  Sign out
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     );
 };
 

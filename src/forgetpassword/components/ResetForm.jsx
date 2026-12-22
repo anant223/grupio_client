@@ -59,7 +59,7 @@ const ResetForm = ({onSubmit, loading}) => {
                 validate: (val) => val === getValues("password") || "Passwords don't match",
               })}
             />
-            {errors.root.message && (
+            {errors?.root?.message && (
               <p role="alert" className="text-[12px] text-red-500 mt-0.5">
                 {errors.root.message}
               </p>

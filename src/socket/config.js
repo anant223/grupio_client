@@ -23,7 +23,7 @@ export const connectSocket = () => {
 
 export const disConnectSocket = () => {
   if (socketConfig.disconnected) return;
-  socketConfig.disconnect();
+  socketConfig.disconnect;
 };
 
 export default socketConfig;

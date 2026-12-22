@@ -6,6 +6,7 @@ import ProfileInfo from "./profile-compo/ProfileInfo";
 import { Link } from "react-router-dom";
 import { ArrowRight} from "lucide-react";
 import EventCard from "./profile-compo/EventCard";
+import EmptyState from "./profile-compo/EmptyState";
 
 
 const fade = {
@@ -30,21 +31,17 @@ const isPast = (iso) => new Date(iso) < new Date();
 
 const RENDER_LIMIT = 4
 
+
+
 export default function ProfilePage({id}) {
   const {user, authLoading, userEvents} = useAuth()
+
   const [activeTab, setActiveTab] = useState("upcoming");
   const isOwn = Boolean(user._id) && String(user._id) === String(id);
 
   const { pastOrganizedEvents } = userEvents ?? [];
 
-  if (Array.isArray(pastOrganizedEvents) && pastOrganizedEvents?.length === 0) {
-      return (
-        <EmptyState
-          title={EMPTY_COPY[variant]?.title ?? "Nothing here yet"}
-          description={EMPTY_COPY[variant]?.desc}
-        />
-      );
-    }
+
     const visible = pastOrganizedEvents?.slice(0, RENDER_LIMIT);
     const hasMore = pastOrganizedEvents?.length > RENDER_LIMIT;
 
@@ -64,7 +61,7 @@ export default function ProfilePage({id}) {
               socialLinks={user?.socialLinks}
               interests={user?.interests}
               preferred={user?.preferredCategories}
-              // eventsHosted={eventsHosted}
+              eventsHosted={pastOrganizedEvents?.length}
               isOwnProfile={isOwn}
             />
           </div>
@@ -79,9 +76,9 @@ export default function ProfilePage({id}) {
         <div className=" mt-8 ">
           <div className="flex justify-between items-center">
             <h2 className="text-lg md:text-xl font-bold text-[#1a1814]">
-              Past Orgnized Events
+              Past Oragnized Events
             </h2>
-            {!hasMore && (
+            {hasMore && (
               <Link
                 to={`/profile/events?tab=past`}
                 className="inline-flex items-center gap-1 text-sm font-medium text-[#1a1814] hover:text-[#e8663c] transition-colors"
@@ -93,9 +90,16 @@ export default function ProfilePage({id}) {
           </div>
           <div className="mt-4 flex flex-col">
             {Array.isArray(pastOrganizedEvents) &&
+            pastOrganizedEvents.length > 0 ? (
               pastOrganizedEvents.map((event) => (
                 <EventCard key={event._id} event={event} />
-              ))}
+              ))
+            ) : (
+              <EmptyState
+                title={"No past events"}
+                description={"Events you've organized will show up here."}
+              />
+            )}
           </div>
         </div>
       </div>

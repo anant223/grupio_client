@@ -24,7 +24,6 @@ const registrationSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Toggle Registration
       .addCase(toggleEventRegistration.pending, (state) => {
         state.toggleLoading = true;
         state.error = null;
@@ -32,7 +31,6 @@ const registrationSlice = createSlice({
       .addCase(toggleEventRegistration.fulfilled, (state, action) => {
         state.toggleLoading = false;
         console.log("payload", action.payload);
-        
         const { eventId, isRegistered, event } = action.payload;
         
         if (isRegistered) {

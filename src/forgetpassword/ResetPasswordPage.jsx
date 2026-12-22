@@ -13,7 +13,6 @@ const ResetPasswordPage = () => {
  
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
-    console.log(token)
 
     const [state, setState] = useState(!token ? "invalid" : "form");
 
@@ -29,6 +28,7 @@ const ResetPasswordPage = () => {
         await createNewPassword({ token, password });
         setState("success");
       } catch (err) {
+        console.log(err)
         const status = err?.response?.status;
         if (status === 400 || status === 410) {
           setState("invalid");
