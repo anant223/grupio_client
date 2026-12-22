@@ -1,12 +1,12 @@
 import ApiService from "./api.service";
 
 export default class PaymentService extends ApiService {
-  createPaymentIntent = async (eventId, payload) => {
+  createPaymentIntent = async (eventId, quantity) => {
     const res = await this.axiosInstance.post(
       `/payments/events/${eventId}/intent`,
-      payload
+      { ticketQuantity: quantity }
     );
-    return res.data;
+    return res.data.data;
   };
   createStripeAccount = async () => {
     const res = await this.axiosInstance.post(`/stripe/onboard`);
@@ -14,7 +14,6 @@ export default class PaymentService extends ApiService {
   };
   userAccountStatus = async () => {
     const res = await this.axiosInstance.post(`/stripe/status`);
-    console.log(res)
     return res.data;
   }
 }
