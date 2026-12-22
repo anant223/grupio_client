@@ -1,27 +1,43 @@
-import React, { useCallback, useEffect } from "react";
-import {
-  selectAllBookings,
-  selectBookingError,
-  selectBookingLoading,
-} from "@/app/selector/bookingSelector";
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {myBookingDetail, myBookings} from "@/features/bookingAction";
+import {
+  myBookings,
+  myBookingDetail,
+  bookingById,
+  eventAttendees,
+  checkIn,
+} from "@/features/bookingAction.js";
+import { clearCurrent } from "@/app/slices/bookingSlice";
 
-const useBooking = () => {
+export default function useBooking() {
+  console.log("hell")
   const dispatch = useDispatch();
-  const allBookings = useSelector(selectAllBookings);
-  const error = useSelector(selectBookingError);
-  const loading = useSelector(selectBookingLoading);
-  
-  useEffect(() => {
-    dispatch(myBookings());
-  }, [dispatch]);
+  const state = useSelector((s) => s.booking);
+  console.log(state.myBookings);
 
-  const bookingDetail = useCallback((eventId) => {
-    dispatch(myBookingDetail(eventId))
-  },[dispatch])
+  const fetchMyBookings = useCallback(() => dispatch(myBookings()), [dispatch]);
+  const fetchEventBookings = useCallback(
+    (eventId) => dispatch(myBookingDetail(eventId)),
+    [dispatch]
+  );
+  const fetchBookingById = useCallback(
+    (id) => dispatch(bookingById(id)),
+    [dispatch]
+  );
+  const fetchAttendees = useCallback(
+    (eventId) => dispatch(eventAttendees(eventId)),
+    [dispatch]
+  );
+  const checkInTicket = useCallback((id) => dispatch(checkIn(id)), [dispatch]);
+  const resetCurrent = useCallback(() => dispatch(clearCurrent()), [dispatch]);
 
-  return {allBookings, error, loading, bookingDetail};
-};
-
-export default useBooking;
+  return {
+    ...state,
+    fetchMyBookings,
+    fetchEventBookings,
+    fetchBookingById,
+    fetchAttendees,
+    checkInTicket,
+    resetCurrent,
+  };
+}
