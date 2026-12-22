@@ -1,9 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { myBooking, myBookingDetail } from "@/features/bookingAction";
+import {
+  myBookings,
+  myBookingDetail,
+  bookingById,
+  eventAttendees,
+  checkIn,
+} from "@/features/bookingAction";
 
 const initialState = {
-  bookings: [],
-  bookingDetail: null,
+  myBookings: [],
+  eventBookings: [],
+  current: null,
+  attendees: [],
   loading: false,
   error: null,
 };
@@ -12,42 +20,61 @@ const bookingSlice = createSlice({
   name: "booking",
   initialState,
   reducers: {
-    clearBookingError: (state) => {
+    clearCurrent: (state) => {
+      state.current = null;
       state.error = null;
     },
-    clearBookingDetail: (state) => {
-      state.bookingDetail = null;
-    },
   },
-    extraReducers: (builder) => {
-        builder
-    .addCase(myBooking.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-    })
-    .addCase(myBooking.fulfilled, (state, action) => {
-        state.loading = false;
-        state.bookings = action.payload;
-    })
-    .addCase(myBooking.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-    })
-    .addCase(myBookingDetail.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-    })
-    .addCase(myBookingDetail.fulfilled, (state, action) => {
-        state.loading = false;
-        state.bookingDetail = action.payload;
-    })
-    .addCase(myBookingDetail.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-    });
+  extraReducers: (builder) => {
+    builder
+      .addCase(myBookings.fulfilled, (state, { payload }) => {
+        console.log("state.myBookings", state.myBookings);
+        state.myBookings = payload;
+      })
+      .addCase(myBookingDetail.fulfilled, (state, { payload }) => {
+        state.eventBookings = payload;
+      })
+      .addCase(bookingById.fulfilled, (state, { payload }) => {
+        state.current = payload;
+      })
+      .addCase(eventAttendees.fulfilled, (state, { payload }) => {
+        state.attendees = payload;
+      })
+      .addCase(checkIn.fulfilled, (state, { payload }) => {
+        const a = state.attendees.find(
+          (x) => x.bookingId === payload.bookingId
+        );
+        if (a) a.checkedInAt = payload.checkedInAt;
+      })
+      .addMatcher(
+        (action) =>
+          action.type.startsWith("booking/") &&
+          action.type.endsWith("/pending"),
+        (state) => {
+          state.loading = true;
+          state.error = null;
+        }
+      )
+      .addMatcher(
+        (action) =>
+          action.type.startsWith("booking/") &&
+          action.type.endsWith("/fulfilled"),
+        (state) => {
+          state.loading = false;
+        }
+      )
+      .addMatcher(
+        (action) =>
+          action.type.startsWith("booking/") &&
+          action.type.endsWith("/rejected"),
+        (state, action) => {
+          state.loading = false;
+          state.error =
+            action.payload || action.error?.message || "Something went wrong";
+        }
+      );
   },
 });
 
-export const { clearBookingError, clearBookingDetail } = bookingSlice.actions;
-
+export const { clearCurrent } = bookingSlice.actions;
 export default bookingSlice.reducer;
